@@ -9,7 +9,13 @@ import {
   obtenerHoyClave,
 } from '../utils/fechas'
 
-export default function CalendarioTab({ reuniones, puedeBorrar, onRecargar, setError }) {
+export default function CalendarioTab({
+  reuniones,
+  puedeEditar = true,
+  puedeBorrar,
+  onRecargar,
+  setError,
+}) {
   const [hoyClave] = useState(obtenerHoyClave)
 
   const [anioActual, setAnioActual] = useState(() => Number(hoyClave.slice(0, 4)))
@@ -33,7 +39,7 @@ export default function CalendarioTab({ reuniones, puedeBorrar, onRecargar, setE
 
   const celdasCalendario = useMemo(
     () => construirCeldasMes(anioActual, mesActual),
-    [anioActual, mesActual]
+    [anioActual, mesActual],
   )
 
   function irMesAnterior() {
@@ -129,10 +135,7 @@ export default function CalendarioTab({ reuniones, puedeBorrar, onRecargar, setE
           </button>
         </div>
 
-        <select
-          value={filtroCategoria}
-          onChange={(e) => setFiltroCategoria(e.target.value)}
-        >
+        <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
           <option value="todas">Todas las categorías</option>
           <option value="servicio_regular">Servicio regular</option>
           <option value="evento_especial">Evento especial</option>
@@ -293,46 +296,48 @@ export default function CalendarioTab({ reuniones, puedeBorrar, onRecargar, setE
         )}
       </div>
 
-      {/* Alta rápida en la fecha seleccionada */}
-      <div
-        style={{
-          padding: 16,
-          background: '#fff',
-          border: '1px solid #e5e7eb',
-          borderRadius: 8,
-        }}
-      >
-        <h3 style={{ marginTop: 0 }}>Nuevo evento el {formatearFechaLarga(fechaSeleccionada)}</h3>
-        <form onSubmit={handleCrearEvento} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <input
-            type="text"
-            placeholder="Título del evento *"
-            value={titulo}
-            onChange={(e) => setTitulo(e.target.value)}
-            required
-          />
-          <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-            <option value="servicio_regular">Servicio regular</option>
-            <option value="evento_especial">Evento especial</option>
-            <option value="bautismo">Bautismo</option>
-          </select>
-          <input
-            type="text"
-            placeholder="Lugar (ej. Auditorio)"
-            value={lugar}
-            onChange={(e) => setLugar(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="Notas (opcional)"
-            value={notas}
-            onChange={(e) => setNotas(e.target.value)}
-          />
-          <button type="submit" disabled={guardando}>
-            {guardando ? 'Guardando...' : 'Agregar al calendario'}
-          </button>
-        </form>
-      </div>
+      {/* Alta rápida en la fecha seleccionada (solo equipo; los miembros solo ven) */}
+      {puedeEditar && (
+        <div
+          style={{
+            padding: 16,
+            background: '#fff',
+            border: '1px solid #e5e7eb',
+            borderRadius: 8,
+          }}
+        >
+          <h3 style={{ marginTop: 0 }}>Nuevo evento el {formatearFechaLarga(fechaSeleccionada)}</h3>
+          <form onSubmit={handleCrearEvento} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              placeholder="Título del evento *"
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+              required
+            />
+            <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+              <option value="servicio_regular">Servicio regular</option>
+              <option value="evento_especial">Evento especial</option>
+              <option value="bautismo">Bautismo</option>
+            </select>
+            <input
+              type="text"
+              placeholder="Lugar (ej. Auditorio)"
+              value={lugar}
+              onChange={(e) => setLugar(e.target.value)}
+            />
+            <input
+              type="text"
+              placeholder="Notas (opcional)"
+              value={notas}
+              onChange={(e) => setNotas(e.target.value)}
+            />
+            <button type="submit" disabled={guardando}>
+              {guardando ? 'Guardando...' : 'Agregar al calendario'}
+            </button>
+          </form>
+        </div>
+      )}
     </section>
   )
 }

@@ -105,6 +105,34 @@
   font-size: 0.9rem;
 }
 
+/* Botón para alternar vista miembro / administración */
+.cambioVista {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0.75rem 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.cambioVista:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+
+.cambioVista:focus-visible {
+  outline: 2px solid var(--color-sidebar-active);
+  outline-offset: 2px;
+}
+
 /* Usuario al pie del menú */
 .usuario {
   display: flex;

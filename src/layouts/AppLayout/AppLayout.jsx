@@ -3,7 +3,15 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import Icon from '../../components/Icon/Icon'
 import styles from './AppLayout.module.css'
 
-export default function AppLayout({ modulos, nombreUsuario, rol, error, onCerrarSesion }) {
+export default function AppLayout({
+  modulos,
+  nombreUsuario,
+  rol,
+  error,
+  cambioDeVista,
+  onCambiarVista,
+  onCerrarSesion,
+}) {
   const location = useLocation()
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false)
   const [modulosAbiertos, setModulosAbiertos] = useState(true)
@@ -79,6 +87,20 @@ export default function AppLayout({ modulos, nombreUsuario, rol, error, onCerrar
             </ul>
           )}
         </nav>
+
+        {cambioDeVista && (
+          <button
+            type="button"
+            className={styles.cambioVista}
+            onClick={() => {
+              cerrarMenuMovil()
+              onCambiarVista(cambioDeVista.vista)
+            }}
+          >
+            <Icon name={cambioDeVista.vista === 'admin' ? 'shield' : 'user'} size={16} />
+            {cambioDeVista.etiqueta}
+          </button>
+        )}
 
         <div className={styles.usuario}>
           <NavLink

@@ -60,11 +60,138 @@
   font-weight: normal;
 }
 
+.success {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgb(22 163 74 / 0.15);
+  border: 1px solid rgb(74 222 128 / 0.6);
+  color: #bbf7d0;
+  font-size: 0.95rem;
+  font-weight: normal;
+}
+
+/* Paso 1: elegir tipo de cuenta */
+.tipos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tipo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 20px;
+  background: none;
+  color: var(--color-text-light);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.tipo strong {
+  font-size: 1.15rem;
+}
+
+.tipo span {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.tipo:hover,
+.tipo:focus-visible {
+  border-color: var(--color-text-light);
+  background: var(--color-text-light);
+  color: var(--color-text-dark);
+}
+
+.tipo:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .tipos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Paso 2: tipo elegido */
+.tipoElegido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.tipoElegido > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Enlaces bajo el formulario */
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.linkText {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.linkButton {
+  padding: 0.25rem;
+  border: none;
+  background: none;
+  color: var(--color-text-light);
+  font-family: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.linkButton:hover {
+  opacity: 1;
+}
+
+.linkButton:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 /* Formulario */
 .form {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .field {
@@ -78,6 +205,8 @@
 }
 
 .input {
+  width: 100%;
+  min-width: 0;
   height: 2.75rem;
   padding: 0 1.1rem;
   border: 1px solid var(--color-text-light);
@@ -95,6 +224,7 @@
 
 /* Botón: contorno blanco que se rellena al pasar el mouse */
 .submit {
+  width: 100%;
   margin-top: 0.5rem;
   padding: 0.75rem;
   border: 1px solid var(--color-text-light);

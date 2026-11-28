@@ -35,7 +35,8 @@ export default function UsuariosTab({ personas, roles, usuariosSistema, onRecarg
 
     const cuentaElegida = cuentasAuth.find((c) => c.id === authUserId)
     const usernameFinal =
-      username.trim() || (cuentaElegida?.email ? cuentaElegida.email.split('@')[0] : `user_${Date.now()}`)
+      username.trim() ||
+      (cuentaElegida?.email ? cuentaElegida.email.split('@')[0] : `user_${Date.now()}`)
 
     const { error } = await supabase.from('usuarios_sistema').insert([
       {
@@ -71,6 +72,34 @@ export default function UsuariosTab({ personas, roles, usuariosSistema, onRecarg
     onRecargar()
   }
 
+  // Solicitudes de registro público (rol miembro, pendientes de aprobación)
+  const pendientes = usuariosSistema.filter((u) => u.pendiente)
+  const usuariosAprobados = usuariosSistema.filter((u) => !u.pendiente)
+
+  async function handleResolverSolicitud(usuario, aprobar) {
+    const nombre = usuario.personas
+      ? `${usuario.personas.nombres} ${usuario.personas.apellidos}`
+      : usuario.username
+    if (
+      !aprobar &&
+      !window.confirm(`¿Rechazar la solicitud de ${nombre}? La cuenta quedará suspendida.`)
+    ) {
+      return
+    }
+
+    setGuardando(true)
+    setError(null)
+
+    const { error } = await supabase
+      .from('usuarios_sistema')
+      .update({ pendiente: false, activo: aprobar })
+      .eq('id', usuario.id)
+
+    setGuardando(false)
+    if (error) return setError(error.message)
+    onRecargar()
+  }
+
   async function handleToggleActivo(usuarioId, estadoActual) {
     setGuardando(true)
     setError(null)
@@ -87,9 +116,57 @@ export default function UsuariosTab({ personas, roles, usuariosSistema, onRecarg
 
   return (
     <section>
+      {pendientes.length > 0 && (
+        <div
+          style={{
+            marginBottom: 24,
+            padding: 16,
+            border: '1px solid #f5d27a',
+            borderRadius: 10,
+            background: '#fffaeb',
+          }}
+        >
+          <h2 style={{ marginTop: 0 }}>Solicitudes pendientes ({pendientes.length})</h2>
+          <p style={{ color: '#555', fontSize: 14, marginTop: 0 }}>
+            Personas que se registraron como miembro desde el login. Al aprobar entran con rol{' '}
+            <strong>miembro</strong>; después puedes cambiarles el rol en la lista de abajo.
+          </p>
+          <ul style={{ paddingLeft: 18, margin: 0 }}>
+            {pendientes.map((u) => {
+              const cuenta = cuentasAuth.find((c) => c.id === u.auth_user_id)
+              return (
+                <li key={u.id} style={{ marginBottom: 10 }}>
+                  <strong>
+                    {u.personas ? `${u.personas.nombres} ${u.personas.apellidos}` : u.username}
+                  </strong>{' '}
+                  ({cuenta?.email || u.personas?.email || u.username})
+                  {u.personas?.telefono ? ` · ${u.personas.telefono}` : ''}{' '}
+                  <button
+                    type="button"
+                    disabled={guardando}
+                    onClick={() => handleResolverSolicitud(u, true)}
+                    style={{ marginLeft: 8 }}
+                  >
+                    Aprobar
+                  </button>{' '}
+                  <button
+                    type="button"
+                    disabled={guardando}
+                    onClick={() => handleResolverSolicitud(u, false)}
+                  >
+                    Rechazar
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+
       <h2>Vincular cuenta de acceso a persona y rol</h2>
       <p style={{ color: '#555', fontSize: 14 }}>
-        Primero crea el correo y contraseña en <strong>Supabase → Authentication → Users</strong> (con Auto Confirm), y luego vincúlalo aquí.
+        Primero crea el correo y contraseña en <strong>Supabase → Authentication → Users</strong>{' '}
+        (con Auto Confirm), y luego vincúlalo aquí.
       </p>
 
       <form onSubmit={handleVincularUsuario} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -132,9 +209,9 @@ export default function UsuariosTab({ personas, roles, usuariosSistema, onRecarg
         </button>
       </form>
 
-      <h3>Usuarios del sistema ({usuariosSistema.length})</h3>
+      <h3>Usuarios del sistema ({usuariosAprobados.length})</h3>
       <ul style={{ paddingLeft: 18 }}>
-        {usuariosSistema.map((u) => {
+        {usuariosAprobados.map((u) => {
           const cuenta = cuentasAuth.find((c) => c.id === u.auth_user_id)
           return (
             <li key={u.id} style={{ marginBottom: 10 }}>

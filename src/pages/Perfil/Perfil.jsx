@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import Icon from '../../components/Icon/Icon'
+import CampoClave from '../../components/CampoClave/CampoClave'
 import styles from './Perfil.module.css'
 
 const LARGO_MINIMO_CLAVE = 8
@@ -263,8 +264,7 @@ export default function Perfil({ perfilUsuario, usuarioAuth, onRecargar }) {
           <form className={styles.formulario} onSubmit={cambiarClave}>
             <label className={styles.campo}>
               <span>Nueva contraseña</span>
-              <input
-                type="password"
+              <CampoClave
                 value={clave}
                 onChange={(e) => setClave(e.target.value)}
                 autoComplete="new-password"
@@ -274,8 +274,7 @@ export default function Perfil({ perfilUsuario, usuarioAuth, onRecargar }) {
             </label>
             <label className={styles.campo}>
               <span>Repetir contraseña</span>
-              <input
-                type="password"
+              <CampoClave
                 value={claveRepetida}
                 onChange={(e) => setClaveRepetida(e.target.value)}
                 autoComplete="new-password"

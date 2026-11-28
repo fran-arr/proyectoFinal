@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { supabase } from './lib/supabase'
-import { modulosVisibles } from './config/modulos'
+import { esEquipo, modulosVisibles } from './config/modulos'
+import { VISTAS, borrarVista, guardarVista, obtenerVista } from './config/vista'
 import AppLayout from './layouts/AppLayout/AppLayout'
 import Inicio from './pages/Inicio/Inicio'
 import LoginForm from './components/LoginForm/LoginForm'
@@ -13,12 +14,15 @@ import ReunionesTab from './components/ReunionesTab'
 import UsuariosTab from './components/UsuariosTab'
 import CalendarioTab from './components/CalendarioTab'
 import Perfil from './pages/Perfil/Perfil'
+import RestablecerClave from './pages/RestablecerClave/RestablecerClave'
 
 export default function App() {
   const [session, setSession] = useState(null)
   const [perfilUsuario, setPerfilUsuario] = useState(null)
   const [cargandoAuth, setCargandoAuth] = useState(true)
   const [perfilListo, setPerfilListo] = useState(false)
+  // Rol con el que se muestra la app (puede ser 'miembro' aunque la cuenta sea admin)
+  const [rolVista, setRolVista] = useState(null)
 
   const [personas, setPersonas] = useState([])
   const [familias, setFamilias] = useState([])
@@ -28,19 +32,25 @@ export default function App() {
   const [roles, setRoles] = useState([])
   const [usuariosSistema, setUsuariosSistema] = useState([])
   const [error, setError] = useState(null)
+  // true cuando el usuario llega desde el enlace "recuperar contraseña" del correo
+  const [recuperandoClave, setRecuperandoClave] = useState(
+    () => window.location.pathname === '/restablecer',
+  )
+  const navigate = useNavigate()
 
   async function cargarPerfilYDatos(userId) {
     setError(null)
 
     const { data: usuarioData, error: usuarioError } = await supabase
       .from('usuarios_sistema')
-      .select(`
-        id,
-        username,
-        activo,
+      // '*' incluye "pendiente" si ya existe la columna (ver supabase/registro_miembros.sql)
+      .select(
+        `
+        *,
         personas ( id, nombres, apellidos, email, telefono ),
         roles ( id, nombre, descripcion )
-      `)
+      `,
+      )
       .eq('auth_user_id', userId)
       .maybeSingle()
 
@@ -50,21 +60,72 @@ export default function App() {
       return
     }
 
+    // Cuenta de acceso sin persona ni rol asignados: no entra hasta que un admin la vincule.
+    if (!usuarioData) {
+      setError(
+        'Tu cuenta aún no tiene un perfil asignado. Pide a un administrador que la vincule en Usuarios y Roles.',
+      )
+      await supabase.auth.signOut()
+      return
+    }
+
+    if (usuarioData.pendiente) {
+      setError(
+        'Tu cuenta está pendiente de aprobación. Un administrador debe activarla antes de que puedas entrar.',
+      )
+      await supabase.auth.signOut()
+      return
+    }
+
     if (usuarioData && usuarioData.activo === false) {
       setError('Tu cuenta está suspendida. Contacta al administrador.')
       await supabase.auth.signOut()
       return
     }
 
-    setPerfilUsuario(usuarioData || null)
+    // Vista elegida en el login. Elegir "Administrador" con una cuenta que no es
+    // del equipo se rechaza; elegir "Miembro" siempre se permite.
+    const rolReal = usuarioData.roles?.nombre
+    const vista = obtenerVista()
+    if (vista === VISTAS.admin && !esEquipo(rolReal)) {
+      setError('Esta cuenta no tiene permisos de administración. Ingresa como Miembro.')
+      await supabase.auth.signOut()
+      return
+    }
+    const rol = vista === VISTAS.miembro ? 'miembro' : rolReal
+    const esAdmin = rol === 'admin'
+
+    setPerfilUsuario(usuarioData)
+    setRolVista(rol)
+
+    // Miembros (o cuentas sin rol): solo cargan el calendario, sin datos de otras personas.
+    if (!esEquipo(rol)) {
+      const { data, error: reunionesError } = await supabase
+        .from('reuniones')
+        .select('id, titulo, categoria, fecha, lugar, notas')
+        .order('fecha', { ascending: false })
+        .order('id', { ascending: false })
+
+      setPersonas([])
+      setFamilias([])
+      setSeguimientos([])
+      setGrupos([])
+      setRoles([])
+      setUsuariosSistema([])
+      setReuniones(data || [])
+      setPerfilListo(true)
+      if (reunionesError) setError(reunionesError.message)
+      return
+    }
+
     setPerfilListo(true)
-    const esAdmin = usuarioData?.roles?.nombre === 'admin'
 
     const consultas = [
       supabase.from('personas').select('*').order('id', { ascending: false }),
       supabase
         .from('familias')
-        .select(`
+        .select(
+          `
           id,
           nombre_familia,
           telefono_hogar,
@@ -72,11 +133,13 @@ export default function App() {
             parentesco,
             personas ( id, nombres, apellidos, etapa )
           )
-        `)
+        `,
+        )
         .order('id', { ascending: false }),
       supabase
         .from('seguimientos')
-        .select(`
+        .select(
+          `
           id,
           fecha_contacto,
           tipo,
@@ -84,12 +147,14 @@ export default function App() {
           notas,
           persona:personas!seguimientos_persona_id_fkey ( id, nombres, apellidos, etapa ),
           lider:personas!seguimientos_lider_id_fkey ( id, nombres, apellidos )
-        `)
+        `,
+        )
         .order('fecha_contacto', { ascending: false })
         .order('id', { ascending: false }),
       supabase
         .from('grupos')
-        .select(`
+        .select(
+          `
           id,
           nombre,
           tipo,
@@ -101,11 +166,13 @@ export default function App() {
             fecha_ingreso,
             personas ( id, nombres, apellidos, etapa )
           )
-        `)
+        `,
+        )
         .order('id', { ascending: false }),
       supabase
         .from('reuniones')
-        .select(`
+        .select(
+          `
           id,
           titulo,
           categoria,
@@ -116,7 +183,8 @@ export default function App() {
             hora_registro,
             personas ( id, nombres, apellidos, etapa )
           )
-        `)
+        `,
+        )
         .order('fecha', { ascending: false })
         .order('id', { ascending: false }),
     ]
@@ -126,21 +194,27 @@ export default function App() {
         supabase.from('roles').select('*').order('id', { ascending: true }),
         supabase
           .from('usuarios_sistema')
-          .select(`
-            id,
-            username,
-            activo,
-            rol_id,
-            auth_user_id,
-            personas ( id, nombres, apellidos ),
+          .select(
+            `
+            *,
+            personas ( id, nombres, apellidos, email, telefono ),
             roles ( id, nombre )
-          `)
-          .order('id', { ascending: true })
+          `,
+          )
+          .order('id', { ascending: true }),
       )
     }
 
     const resultados = await Promise.all(consultas)
-    const [personasRes, familiasRes, seguimientosRes, gruposRes, reunionesRes, rolesRes, usuariosRes] = resultados
+    const [
+      personasRes,
+      familiasRes,
+      seguimientosRes,
+      gruposRes,
+      reunionesRes,
+      rolesRes,
+      usuariosRes,
+    ] = resultados
 
     if (personasRes.error) return setError(personasRes.error.message)
     if (familiasRes.error) return setError(familiasRes.error.message)
@@ -173,13 +247,16 @@ export default function App() {
       setCargandoAuth(false)
     })
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (event === 'PASSWORD_RECOVERY') setRecuperandoClave(true)
       setSession(newSession)
       if (newSession?.user?.id) {
         cargarPerfilYDatos(newSession.user.id)
       } else {
         setPerfilUsuario(null)
+        setRolVista(null)
         setPerfilListo(false)
+        borrarVista()
         setPersonas([])
         setFamilias([])
         setSeguimientos([])
@@ -197,17 +274,50 @@ export default function App() {
     return <div style={{ padding: 24, fontFamily: 'sans-serif' }}>Cargando sesión...</div>
   }
 
+  if (recuperandoClave) {
+    return (
+      <RestablecerClave
+        session={session}
+        onTerminar={() => {
+          setRecuperandoClave(false)
+          navigate('/', { replace: true })
+        }}
+      />
+    )
+  }
+
   if (!session) {
     return <LoginForm error={error} setError={setError} />
   }
 
+  // Esperar el perfil para saber qué puede ver el usuario (evita mostrar módulos de más)
+  if (!perfilListo) {
+    return <div style={{ padding: 24, fontFamily: 'sans-serif' }}>Cargando perfil...</div>
+  }
+
   const recargar = () => session?.user?.id && cargarPerfilYDatos(session.user.id)
 
-  // Permisos según el rol
-  const rolActual = perfilUsuario?.roles?.nombre
+  // Permisos según el rol de la vista actual
+  const rolReal = perfilUsuario?.roles?.nombre
+  const rolActual = rolVista
+  // Las cuentas del equipo pueden alternar entre la vista de miembro y la de administración
+  const cambioDeVista = esEquipo(rolReal)
+    ? rolActual === 'miembro'
+      ? { etiqueta: 'Ir a vista de administración', vista: VISTAS.admin }
+      : { etiqueta: 'Ir a vista de miembro', vista: VISTAS.miembro }
+    : null
+
+  function cambiarVista(vista) {
+    guardarVista(vista)
+    setPerfilListo(false)
+    navigate('/', { replace: true })
+    recargar()
+  }
   const esAdmin = rolActual === 'admin'
+  const equipo = esEquipo(rolActual)
   const puedeBorrar = rolActual === 'admin' || rolActual === 'pastor'
-  const modulos = modulosVisibles(esAdmin)
+  const modulos = modulosVisibles(rolActual)
+  const puedeVer = (id) => modulos.some((m) => m.id === id)
 
   const nombreUsuario = perfilUsuario?.personas
     ? `${perfilUsuario.personas.nombres} ${perfilUsuario.personas.apellidos}`
@@ -224,6 +334,8 @@ export default function App() {
             nombreUsuario={nombreUsuario}
             rol={rolActual}
             error={error}
+            cambioDeVista={cambioDeVista}
+            onCambiarVista={cambiarVista}
             onCerrarSesion={() => supabase.auth.signOut()}
           />
         }
@@ -241,6 +353,7 @@ export default function App() {
               grupos={grupos}
               familias={familias}
               reuniones={reuniones}
+              esEquipo={equipo}
             />
           }
         />
@@ -254,31 +367,46 @@ export default function App() {
             />
           }
         />
-        <Route path="personas" element={<PersonasTab {...propsComunes} />} />
-        <Route
-          path="seguimientos"
-          element={<SeguimientosTab {...propsComunes} seguimientos={seguimientos} />}
-        />
-        <Route path="grupos" element={<GruposTab {...propsComunes} grupos={grupos} />} />
-        <Route path="familias" element={<FamiliasTab {...propsComunes} familias={familias} />} />
-        <Route path="reuniones" element={<ReunionesTab {...propsComunes} reuniones={reuniones} />} />
-        <Route
-          path="calendario"
-          element={
-            <CalendarioTab
-              reuniones={reuniones}
-              puedeBorrar={puedeBorrar}
-              onRecargar={recargar}
-              setError={setError}
-            />
-          }
-        />
-        <Route
-          path="usuarios"
-          element={
-            !perfilListo ? (
-              <p>Cargando...</p>
-            ) : esAdmin ? (
+        {/* Solo se registran las rutas que el rol puede ver; el resto cae en "*" y vuelve al inicio */}
+        {puedeVer('personas') && (
+          <Route path="personas" element={<PersonasTab {...propsComunes} />} />
+        )}
+        {puedeVer('seguimientos') && (
+          <Route
+            path="seguimientos"
+            element={<SeguimientosTab {...propsComunes} seguimientos={seguimientos} />}
+          />
+        )}
+        {puedeVer('grupos') && (
+          <Route path="grupos" element={<GruposTab {...propsComunes} grupos={grupos} />} />
+        )}
+        {puedeVer('familias') && (
+          <Route path="familias" element={<FamiliasTab {...propsComunes} familias={familias} />} />
+        )}
+        {puedeVer('reuniones') && (
+          <Route
+            path="reuniones"
+            element={<ReunionesTab {...propsComunes} reuniones={reuniones} />}
+          />
+        )}
+        {puedeVer('calendario') && (
+          <Route
+            path="calendario"
+            element={
+              <CalendarioTab
+                reuniones={reuniones}
+                puedeEditar={equipo}
+                puedeBorrar={puedeBorrar}
+                onRecargar={recargar}
+                setError={setError}
+              />
+            }
+          />
+        )}
+        {esAdmin && (
+          <Route
+            path="usuarios"
+            element={
               <UsuariosTab
                 personas={personas}
                 roles={roles}
@@ -286,11 +414,9 @@ export default function App() {
                 onRecargar={recargar}
                 setError={setError}
               />
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
-        />
+            }
+          />
+        )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

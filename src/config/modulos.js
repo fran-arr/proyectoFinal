@@ -41,6 +41,7 @@ export const MODULOS = [
     label: 'Calendario',
     icono: 'calendar',
     descripcion: 'Vista mensual de reuniones y eventos.',
+    paraMiembros: true,
   },
   {
     id: 'usuarios',
@@ -52,6 +53,18 @@ export const MODULOS = [
   },
 ]
 
-export function modulosVisibles(esAdmin) {
-  return MODULOS.filter((m) => !m.soloAdmin || esAdmin)
+// "Equipo" = cualquier rol con acceso a los datos de la iglesia (admin, pastor, líder...).
+// Un miembro, o una cuenta sin rol, NO es equipo.
+export function esEquipo(rol) {
+  return Boolean(rol) && rol !== 'miembro'
+}
+
+// Módulos según el rol:
+//  - admin:      todos
+//  - equipo:     todos menos los "soloAdmin"
+//  - miembro:    solo los marcados "paraMiembros" (calendario)
+export function modulosVisibles(rol) {
+  if (rol === 'admin') return MODULOS
+  if (!esEquipo(rol)) return MODULOS.filter((m) => m.paraMiembros)
+  return MODULOS.filter((m) => !m.soloAdmin)
 }

@@ -39,6 +39,7 @@ export default function Inicio({
   grupos,
   familias,
   reuniones,
+  esEquipo = true,
 }) {
   const persona = perfilUsuario?.personas
   const nombre = persona ? `${persona.nombres} ${persona.apellidos}` : emailSesion
@@ -51,17 +52,27 @@ export default function Inicio({
         day: 'numeric',
         month: 'long',
         year: 'numeric',
-      })
-    )
+      }),
+    ),
   )
 
   const contarEtapa = (etapa) => personas.filter((p) => p.etapa === etapa).length
   const indicadores = [
     { label: 'Personas', valor: personas.length, ruta: '/personas', icono: 'users' },
     { label: 'Visitas', valor: contarEtapa('visita'), ruta: '/personas', icono: 'users' },
-    { label: 'En seguimiento', valor: contarEtapa('en_seguimiento'), ruta: '/seguimientos', icono: 'message' },
+    {
+      label: 'En seguimiento',
+      valor: contarEtapa('en_seguimiento'),
+      ruta: '/seguimientos',
+      icono: 'message',
+    },
     { label: 'Miembros', valor: contarEtapa('miembro'), ruta: '/personas', icono: 'users' },
-    { label: 'Grupos activos', valor: grupos.filter((g) => g.activo !== false).length, ruta: '/grupos', icono: 'layers' },
+    {
+      label: 'Grupos activos',
+      valor: grupos.filter((g) => g.activo !== false).length,
+      ruta: '/grupos',
+      icono: 'layers',
+    },
     { label: 'Familias', valor: familias.length, ruta: '/familias', icono: 'heart' },
     { label: 'Reuniones', valor: reuniones.length, ruta: '/reuniones', icono: 'clipboard' },
   ]
@@ -92,7 +103,7 @@ export default function Inicio({
         </p>
       )}
 
-      <div className={styles.columnas}>
+      <div className={esEquipo ? styles.columnas : undefined}>
         {/* Perfil del usuario */}
         <section className={`${styles.tarjeta} ${styles.perfil}`}>
           <div className={styles.cabeceraTarjeta}>
@@ -132,7 +143,9 @@ export default function Inicio({
             <div>
               <dt>Estado</dt>
               <dd>
-                <span className={perfilUsuario?.activo ? styles.estadoActivo : styles.estadoInactivo}>
+                <span
+                  className={perfilUsuario?.activo ? styles.estadoActivo : styles.estadoInactivo}
+                >
                   {perfilUsuario ? (perfilUsuario.activo ? 'Activo' : 'Suspendido') : 'Sin perfil'}
                 </span>
               </dd>
@@ -144,18 +157,20 @@ export default function Inicio({
           </dl>
         </section>
 
-        {/* Indicadores */}
-        <section className={styles.indicadores} aria-label="Indicadores generales">
-          {indicadores.map((ind) => (
-            <Link key={ind.label} to={ind.ruta} className={styles.indicador}>
-              <span className={styles.indicadorIcono}>
-                <Icon name={ind.icono} size={18} />
-              </span>
-              <span className={styles.indicadorValor}>{ind.valor}</span>
-              <span className={styles.indicadorLabel}>{ind.label}</span>
-            </Link>
-          ))}
-        </section>
+        {/* Indicadores (solo equipo: son datos internos de la iglesia) */}
+        {esEquipo && (
+          <section className={styles.indicadores} aria-label="Indicadores generales">
+            {indicadores.map((ind) => (
+              <Link key={ind.label} to={ind.ruta} className={styles.indicador}>
+                <span className={styles.indicadorIcono}>
+                  <Icon name={ind.icono} size={18} />
+                </span>
+                <span className={styles.indicadorValor}>{ind.valor}</span>
+                <span className={styles.indicadorLabel}>{ind.label}</span>
+              </Link>
+            ))}
+          </section>
+        )}
       </div>
 
       <div className={styles.columnas2}>
@@ -192,64 +207,68 @@ export default function Inicio({
         </section>
       </div>
 
-      <div className={styles.columnas2}>
-        {/* Últimas reuniones */}
-        <section className={styles.tarjeta}>
-          <div className={styles.cabeceraTarjeta}>
-            <h3 className={styles.tituloTarjeta}>Últimas reuniones</h3>
-            <Link to="/reuniones" className={styles.verTodo}>
-              Ver todas <Icon name="arrowRight" size={14} />
-            </Link>
-          </div>
-          {ultimasReuniones.length === 0 ? (
-            <p className={styles.vacio}>Aún no hay reuniones registradas.</p>
-          ) : (
-            <ul className={styles.lista}>
-              {ultimasReuniones.map((r) => (
-                <li key={r.id}>
-                  <div>
-                    <strong>{r.titulo}</strong>
-                    <span>
-                      {formatearFecha(r.fecha)} · {texto(r.categoria)}
+      {esEquipo && (
+        <div className={styles.columnas2}>
+          {/* Últimas reuniones */}
+          <section className={styles.tarjeta}>
+            <div className={styles.cabeceraTarjeta}>
+              <h3 className={styles.tituloTarjeta}>Últimas reuniones</h3>
+              <Link to="/reuniones" className={styles.verTodo}>
+                Ver todas <Icon name="arrowRight" size={14} />
+              </Link>
+            </div>
+            {ultimasReuniones.length === 0 ? (
+              <p className={styles.vacio}>Aún no hay reuniones registradas.</p>
+            ) : (
+              <ul className={styles.lista}>
+                {ultimasReuniones.map((r) => (
+                  <li key={r.id}>
+                    <div>
+                      <strong>{r.titulo}</strong>
+                      <span>
+                        {formatearFecha(r.fecha)} · {texto(r.categoria)}
+                      </span>
+                    </div>
+                    <span className={styles.contador}>
+                      {(r.asistencias || []).length}{' '}
+                      {(r.asistencias || []).length === 1 ? 'asistente' : 'asistentes'}
                     </span>
-                  </div>
-                  <span className={styles.contador}>{(r.asistencias || []).length}{' '}
-                    {(r.asistencias || []).length === 1 ? 'asistente' : 'asistentes'}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-        {/* Seguimientos recientes */}
-        <section className={styles.tarjeta}>
-          <div className={styles.cabeceraTarjeta}>
-            <h3 className={styles.tituloTarjeta}>Seguimientos recientes</h3>
-            <Link to="/seguimientos" className={styles.verTodo}>
-              Ver todos <Icon name="arrowRight" size={14} />
-            </Link>
-          </div>
-          {ultimosSeguimientos.length === 0 ? (
-            <p className={styles.vacio}>Aún no hay seguimientos registrados.</p>
-          ) : (
-            <ul className={styles.lista}>
-              {ultimosSeguimientos.map((s) => (
-                <li key={s.id}>
-                  <div>
-                    <strong>
-                      {s.persona ? `${s.persona.nombres} ${s.persona.apellidos}` : 'Persona'}
-                    </strong>
-                    <span>
-                      {formatearFecha(s.fecha_contacto)} · {texto(s.tipo)}
-                    </span>
-                  </div>
-                  <span className={styles.contador}>{texto(s.resultado)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+          {/* Seguimientos recientes */}
+          <section className={styles.tarjeta}>
+            <div className={styles.cabeceraTarjeta}>
+              <h3 className={styles.tituloTarjeta}>Seguimientos recientes</h3>
+              <Link to="/seguimientos" className={styles.verTodo}>
+                Ver todos <Icon name="arrowRight" size={14} />
+              </Link>
+            </div>
+            {ultimosSeguimientos.length === 0 ? (
+              <p className={styles.vacio}>Aún no hay seguimientos registrados.</p>
+            ) : (
+              <ul className={styles.lista}>
+                {ultimosSeguimientos.map((s) => (
+                  <li key={s.id}>
+                    <div>
+                      <strong>
+                        {s.persona ? `${s.persona.nombres} ${s.persona.apellidos}` : 'Persona'}
+                      </strong>
+                      <span>
+                        {formatearFecha(s.fecha_contacto)} · {texto(s.tipo)}
+                      </span>
+                    </div>
+                    <span className={styles.contador}>{texto(s.resultado)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      )}
 
       {/* Accesos directos */}
       <section>
