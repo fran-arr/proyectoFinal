@@ -15,7 +15,7 @@
 
 do $$
 declare
-  v_email      text := 'TU_CORREO@ejemplo.com';   -- <-- CAMBIAR
+  v_email      text := 'admin@iglesia.com';   -- <-- CAMBIAR
   v_auth_id    uuid;
   v_rol_admin  public.roles.id%type;
   v_persona_id public.personas.id%type;

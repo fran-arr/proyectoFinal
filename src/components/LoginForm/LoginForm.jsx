@@ -134,11 +134,13 @@ export default function LoginForm({ error, setError }) {
 
     setCargando(true)
 
+    const codigoLimpio = registro.codigoAdmin.trim()
+
     // Aviso amable si el código es incorrecto. La validación que realmente
     // cuenta la hace la base de datos al crear la cuenta.
     if (tipo === VISTAS.admin) {
       const { data: codigoValido, error: codigoError } = await supabase.rpc('codigo_admin_valido', {
-        p_codigo: registro.codigoAdmin,
+        p_codigo: codigoLimpio,
       })
       if (codigoError || !codigoValido) {
         setCargando(false)
@@ -159,7 +161,7 @@ export default function LoginForm({ error, setError }) {
         data: {
           registro_publico: true,
           tipo_cuenta: tipo,
-          codigo_admin: tipo === VISTAS.admin ? registro.codigoAdmin : undefined,
+          codigo_admin: tipo === VISTAS.admin ? codigoLimpio : undefined,
           nombres: registro.nombres.trim(),
           apellidos: registro.apellidos.trim(),
           telefono: registro.telefono.trim(),
