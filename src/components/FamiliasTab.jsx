@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
+import Icon from './Icon/Icon'
+import { humanizar } from '../utils/texto'
+import ui from '../styles/modulo.module.css'
 
 export default function FamiliasTab({ personas, familias, puedeBorrar, onRecargar, setError }) {
   const [nombreFamilia, setNombreFamilia] = useState('')
@@ -116,134 +119,235 @@ export default function FamiliasTab({ personas, familias, puedeBorrar, onRecarga
     onRecargar()
   }
 
+  const NOMBRE_PARENTESCO = {
+    cabeza_hogar: 'Cabeza de hogar',
+    conyuge: 'Cónyuge',
+    hijo: 'Hijo/a',
+    otro: 'Otro',
+  }
+
   return (
-    <section>
-      <h2>Crear familia</h2>
-      <form onSubmit={handleAgregarFamilia} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <input
-          type="text"
-          placeholder="Nombre de familia *"
-          value={nombreFamilia}
-          onChange={(e) => setNombreFamilia(e.target.value)}
-          required
-        />
-        <input
-          type="text"
-          placeholder="Teléfono del hogar"
-          value={telefonoHogar}
-          onChange={(e) => setTelefonoHogar(e.target.value)}
-        />
-        <button type="submit" disabled={guardando}>
-          {guardando ? 'Guardando...' : 'Crear familia'}
-        </button>
-      </form>
+    <div className={ui.pagina}>
+      <div className={ui.dosColumnas}>
+        <section className={ui.tarjeta}>
+          <div className={ui.cabeceraTarjeta}>
+            <h3 className={ui.tituloTarjeta}>
+              <Icon name="plus" size={18} /> Crear familia
+            </h3>
+          </div>
+          <form onSubmit={handleAgregarFamilia} className={ui.formulario}>
+            <label className={ui.campo}>
+              Nombre de familia *
+              <input
+                className={ui.control}
+                type="text"
+                placeholder="Ej. Familia Pérez Soto"
+                value={nombreFamilia}
+                onChange={(e) => setNombreFamilia(e.target.value)}
+                required
+              />
+            </label>
+            <label className={ui.campo}>
+              Teléfono del hogar
+              <input
+                className={ui.control}
+                type="tel"
+                value={telefonoHogar}
+                onChange={(e) => setTelefonoHogar(e.target.value)}
+              />
+            </label>
+            <button type="submit" className={`${ui.boton} ${ui.primario}`} disabled={guardando}>
+              {guardando ? 'Guardando...' : 'Crear familia'}
+            </button>
+          </form>
+        </section>
 
-      <h3>Asignar persona a familia</h3>
-      <form onSubmit={handleAsignarFamilia} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <select value={personaId} onChange={(e) => setPersonaId(e.target.value)} required>
-          <option value="">-- Selecciona persona --</option>
-          {personas.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nombres} {p.apellidos} ({p.etapa})
-            </option>
-          ))}
-        </select>
-
-        <select value={familiaId} onChange={(e) => setFamiliaId(e.target.value)} required>
-          <option value="">-- Selecciona familia --</option>
-          {familias.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.nombre_familia}
-            </option>
-          ))}
-        </select>
-
-        <select value={parentesco} onChange={(e) => setParentesco(e.target.value)}>
-          <option value="cabeza_hogar">Cabeza de hogar</option>
-          <option value="conyuge">Cónyuge</option>
-          <option value="hijo">Hijo/a</option>
-          <option value="otro">Otro</option>
-        </select>
-
-        <button type="submit" disabled={guardando}>
-          Vincular a familia
-        </button>
-      </form>
-
-      <h3>Familias e integrantes ({familias.length})</h3>
-      <ul style={{ paddingLeft: 18 }}>
-        {familias.map((familia) => (
-          <li key={familia.id} style={{ marginBottom: 14 }}>
-            {editId === familia.id ? (
-              <form
-                onSubmit={(e) => handleGuardarEdicion(e, familia.id)}
-                style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}
+        <section className={ui.tarjeta}>
+          <div className={ui.cabeceraTarjeta}>
+            <h3 className={ui.tituloTarjeta}>
+              <Icon name="users" size={18} /> Asignar persona a familia
+            </h3>
+          </div>
+          <form onSubmit={handleAsignarFamilia} className={ui.formulario}>
+            <label className={ui.campo}>
+              Persona *
+              <select
+                className={ui.control}
+                value={personaId}
+                onChange={(e) => setPersonaId(e.target.value)}
+                required
               >
-                <input
-                  type="text"
-                  value={editNombre}
-                  onChange={(e) => setEditNombre(e.target.value)}
-                  required
-                />
-                <input
-                  type="text"
-                  value={editTelefono}
-                  onChange={(e) => setEditTelefono(e.target.value)}
-                  placeholder="Teléfono del hogar"
-                />
-                <button type="submit" disabled={guardando}>
-                  Guardar
-                </button>
-                <button type="button" onClick={() => setEditId(null)}>
-                  Cancelar
-                </button>
-              </form>
-            ) : (
-              <>
-                <strong>{familia.nombre_familia}</strong>
-                {familia.telefono_hogar ? ` — Tel: ${familia.telefono_hogar}` : ''}
-                <button
-                  type="button"
-                  disabled={guardando}
-                  onClick={() => empezarEdicion(familia)}
-                  style={{ marginLeft: 8 }}
-                >
-                  Editar
-                </button>
-                {puedeBorrar && (
-                  <button
-                    type="button"
-                    disabled={guardando}
-                    onClick={() => handleEliminarFamilia(familia.id, familia.nombre_familia)}
-                    style={{ marginLeft: 6, color: 'crimson' }}
-                  >
-                    Eliminar
-                  </button>
-                )}
-              </>
-            )}
+                <option value="">Seleccionar...</option>
+                {personas.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nombres} {p.apellidos} ({humanizar(p.etapa)})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={ui.campo}>
+              Familia *
+              <select
+                className={ui.control}
+                value={familiaId}
+                onChange={(e) => setFamiliaId(e.target.value)}
+                required
+              >
+                <option value="">Seleccionar...</option>
+                {familias.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.nombre_familia}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={ui.campo}>
+              Parentesco
+              <select
+                className={ui.control}
+                value={parentesco}
+                onChange={(e) => setParentesco(e.target.value)}
+              >
+                <option value="cabeza_hogar">Cabeza de hogar</option>
+                <option value="conyuge">Cónyuge</option>
+                <option value="hijo">Hijo/a</option>
+                <option value="otro">Otro</option>
+              </select>
+            </label>
+            <button type="submit" className={`${ui.boton} ${ui.primario}`} disabled={guardando}>
+              Vincular a familia
+            </button>
+          </form>
+        </section>
+      </div>
 
-            <ul>
-              {(familia.persona_familia || []).map((rel, idx) => (
-                <li key={`${familia.id}-${rel.personas?.id || idx}`}>
-                  {rel.personas ? `${rel.personas.nombres} ${rel.personas.apellidos}` : 'Persona'} —{' '}
-                  <em>{rel.parentesco}</em>
-                  {rel.personas?.id && (
-                    <button
-                      type="button"
-                      disabled={guardando}
-                      onClick={() => handleQuitarIntegrante(familia.id, rel.personas.id)}
-                      style={{ marginLeft: 8, fontSize: 12 }}
+      <section className={ui.tarjeta}>
+        <div className={ui.cabeceraTarjeta}>
+          <h3 className={ui.tituloTarjeta}>
+            <Icon name="heart" size={18} /> Familias e integrantes
+            <span className={ui.contador}>{familias.length}</span>
+          </h3>
+        </div>
+
+        {familias.length === 0 ? (
+          <p className={ui.vacio}>Aún no hay familias registradas.</p>
+        ) : (
+          <ul className={ui.lista}>
+            {familias.map((familia) => {
+              const integrantes = familia.persona_familia || []
+              return (
+                <li key={familia.id} className={`${ui.item} ${ui.itemBloque}`}>
+                  {editId === familia.id ? (
+                    <form
+                      onSubmit={(e) => handleGuardarEdicion(e, familia.id)}
+                      className={`${ui.formulario} ${ui.edicion}`}
                     >
-                      Quitar
-                    </button>
+                      <label className={ui.campo}>
+                        Nombre de familia *
+                        <input
+                          className={ui.control}
+                          type="text"
+                          value={editNombre}
+                          onChange={(e) => setEditNombre(e.target.value)}
+                          required
+                        />
+                      </label>
+                      <label className={ui.campo}>
+                        Teléfono del hogar
+                        <input
+                          className={ui.control}
+                          type="tel"
+                          value={editTelefono}
+                          onChange={(e) => setEditTelefono(e.target.value)}
+                        />
+                      </label>
+                      <div className={ui.acciones}>
+                        <button
+                          type="submit"
+                          className={`${ui.boton} ${ui.primario}`}
+                          disabled={guardando}
+                        >
+                          Guardar
+                        </button>
+                        <button type="button" className={ui.boton} onClick={() => setEditId(null)}>
+                          Cancelar
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className={ui.filaItem}>
+                      <div className={ui.itemPrincipal}>
+                        <span className={ui.avatar} aria-hidden="true">
+                          <Icon name="heart" size={16} />
+                        </span>
+                        <div className={ui.itemTexto}>
+                          <span className={ui.itemTitulo}>{familia.nombre_familia}</span>
+                          <span className={ui.itemMeta}>
+                            {familia.telefono_hogar && <span>{familia.telefono_hogar}</span>}
+                            <span>
+                              {integrantes.length}{' '}
+                              {integrantes.length === 1 ? 'integrante' : 'integrantes'}
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                      <div className={ui.acciones}>
+                        <button
+                          type="button"
+                          className={`${ui.boton} ${ui.pequeno}`}
+                          disabled={guardando}
+                          onClick={() => empezarEdicion(familia)}
+                        >
+                          <Icon name="edit" size={14} /> Editar
+                        </button>
+                        {puedeBorrar && (
+                          <button
+                            type="button"
+                            className={`${ui.boton} ${ui.pequeno} ${ui.peligro}`}
+                            disabled={guardando}
+                            onClick={() =>
+                              handleEliminarFamilia(familia.id, familia.nombre_familia)
+                            }
+                          >
+                            <Icon name="trash" size={14} /> Eliminar
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {integrantes.length > 0 && (
+                    <ul className={ui.subLista}>
+                      {integrantes.map((rel, idx) => (
+                        <li key={`${familia.id}-${rel.personas?.id || idx}`} className={ui.chip}>
+                          {rel.personas
+                            ? `${rel.personas.nombres} ${rel.personas.apellidos}`
+                            : 'Persona'}
+                          <small>
+                            {NOMBRE_PARENTESCO[rel.parentesco] || humanizar(rel.parentesco)}
+                          </small>
+                          {rel.personas?.id && (
+                            <button
+                              type="button"
+                              className={ui.chipQuitar}
+                              disabled={guardando}
+                              onClick={() => handleQuitarIntegrante(familia.id, rel.personas.id)}
+                              aria-label={`Quitar a ${rel.personas.nombres} de la familia`}
+                              title="Quitar de la familia"
+                            >
+                              <Icon name="close" size={14} />
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-    </section>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
   )
 }

@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import Icon from './Icon/Icon'
+import { humanizar } from '../utils/texto'
+import ui from '../styles/modulo.module.css'
+import cal from './CalendarioTab.module.css'
 import {
   DIAS_SEMANA,
   MESES,
@@ -108,236 +112,211 @@ export default function CalendarioTab({
 
   const eventosDelDia = eventosPorFecha[fechaSeleccionada] || []
 
+  const COLOR_CATEGORIA = { servicio_regular: 'verde', evento_especial: 'morado', bautismo: 'azul' }
+
   return (
-    <section>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap',
-          marginBottom: 16,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" onClick={irMesAnterior}>
-            ← Anterior
-          </button>
-          <h2 style={{ margin: 0, minWidth: 180, textAlign: 'center' }}>
-            {MESES[mesActual]} {anioActual}
-          </h2>
-          <button type="button" onClick={irMesSiguiente}>
-            Siguiente →
-          </button>
-          <button type="button" onClick={irAHoy} style={{ marginLeft: 4 }}>
-            Hoy
-          </button>
+    <div className={ui.pagina}>
+      <section className={ui.tarjeta}>
+        <div className={cal.barra}>
+          <div className={cal.navegacion}>
+            <button
+              type="button"
+              className={`${ui.boton} ${ui.pequeno}`}
+              onClick={irMesAnterior}
+              aria-label="Mes anterior"
+            >
+              <Icon name="chevronLeft" size={16} />
+            </button>
+            <h3 className={cal.mes}>
+              {MESES[mesActual]} {anioActual}
+            </h3>
+            <button
+              type="button"
+              className={`${ui.boton} ${ui.pequeno}`}
+              onClick={irMesSiguiente}
+              aria-label="Mes siguiente"
+            >
+              <Icon name="chevronRight" size={16} />
+            </button>
+            <button type="button" className={`${ui.boton} ${ui.pequeno}`} onClick={irAHoy}>
+              Hoy
+            </button>
+          </div>
+
+          <select
+            className={`${ui.control} ${cal.filtro}`}
+            value={filtroCategoria}
+            onChange={(e) => setFiltroCategoria(e.target.value)}
+            aria-label="Filtrar por categoría"
+          >
+            <option value="todas">Todas las categorías</option>
+            <option value="servicio_regular">Servicio regular</option>
+            <option value="evento_especial">Evento especial</option>
+            <option value="bautismo">Bautismo</option>
+          </select>
         </div>
 
-        <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
-          <option value="todas">Todas las categorías</option>
-          <option value="servicio_regular">Servicio regular</option>
-          <option value="evento_especial">Evento especial</option>
-          <option value="bautismo">Bautismo</option>
-        </select>
-      </div>
+        {/* Encabezados de días */}
+        <div className={cal.grilla}>
+          {DIAS_SEMANA.map((dia) => (
+            <span key={dia} className={cal.diaSemana}>
+              {dia}
+            </span>
+          ))}
 
-      {/* Encabezados de días */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-          gap: 6,
-          marginBottom: 6,
-          textAlign: 'center',
-          fontWeight: 'bold',
-          fontSize: 13,
-          color: '#4b5563',
-        }}
-      >
-        {DIAS_SEMANA.map((dia) => (
-          <div key={dia}>{dia}</div>
-        ))}
-      </div>
+          {/* Cuadrícula mensual */}
+          {celdasCalendario.map((celda, idx) => {
+            if (!celda) return <span key={`vacio-${idx}`} className={cal.vacia} />
 
-      {/* Cuadrícula mensual */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-          gap: 6,
-          marginBottom: 24,
-        }}
-      >
-        {celdasCalendario.map((celda, idx) => {
-          if (!celda) {
+            const eventosDia = eventosPorFecha[celda.clave] || []
+            const clases = [
+              cal.dia,
+              celda.clave === hoyClave && cal.hoy,
+              celda.clave === fechaSeleccionada && cal.seleccionado,
+            ]
+              .filter(Boolean)
+              .join(' ')
+
             return (
-              <div
-                key={`vacio-${idx}`}
-                style={{
-                  minHeight: 76,
-                  background: '#f9fafb',
-                  borderRadius: 6,
-                  border: '1px solid #f3f4f6',
-                }}
-              />
-            )
-          }
-
-          const eventosDia = eventosPorFecha[celda.clave] || []
-          const esSeleccionado = celda.clave === fechaSeleccionada
-          const esHoy = celda.clave === hoyClave
-
-          return (
-            <button
-              key={celda.clave}
-              type="button"
-              onClick={() => setFechaSeleccionada(celda.clave)}
-              style={{
-                minHeight: 76,
-                padding: 6,
-                textAlign: 'left',
-                verticalAlign: 'top',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: 4,
-                borderRadius: 6,
-                cursor: 'pointer',
-                background: esSeleccionado ? '#eff6ff' : '#fff',
-                border: esSeleccionado
-                  ? '2px solid #2563eb'
-                  : esHoy
-                    ? '1px solid #111827'
-                    : '1px solid #e5e7eb',
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 13,
-                  fontWeight: esHoy || esSeleccionado ? 'bold' : 'normal',
-                  color: esHoy ? '#1d4ed8' : '#111827',
-                }}
+              <button
+                key={celda.clave}
+                type="button"
+                className={clases}
+                onClick={() => setFechaSeleccionada(celda.clave)}
+                aria-pressed={celda.clave === fechaSeleccionada}
+                aria-label={`${celda.dia} de ${MESES[mesActual]}${
+                  eventosDia.length ? `, ${eventosDia.length} evento(s)` : ''
+                }`}
               >
-                {celda.dia}
-              </span>
+                <span className={cal.numero}>{celda.dia}</span>
+                <span className={cal.eventos}>
+                  {eventosDia.slice(0, 2).map((ev) => (
+                    <span
+                      key={ev.id}
+                      className={`${cal.evento} ${ui[COLOR_CATEGORIA[ev.categoria] || 'gris']}`}
+                    >
+                      {ev.titulo}
+                    </span>
+                  ))}
+                  {eventosDia.length > 2 && (
+                    <span className={cal.mas}>+{eventosDia.length - 2} más</span>
+                  )}
+                </span>
+                {eventosDia.length > 0 && <span className={cal.punto} aria-hidden="true" />}
+              </button>
+            )
+          })}
+        </div>
+      </section>
 
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}>
-                {eventosDia.slice(0, 2).map((ev) => (
-                  <span
-                    key={ev.id}
-                    style={{
-                      display: 'block',
-                      fontSize: 11,
-                      padding: '2px 4px',
-                      borderRadius: 4,
-                      background: '#dbeafe',
-                      color: '#1e3a8a',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {ev.titulo}
-                  </span>
-                ))}
-                {eventosDia.length > 2 && (
-                  <span style={{ fontSize: 11, color: '#4b5563' }}>
-                    +{eventosDia.length - 2} más
-                  </span>
-                )}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      <div className={ui.dosColumnas}>
+        {/* Detalle del día seleccionado */}
+        <section className={ui.tarjeta}>
+          <div className={ui.cabeceraTarjeta}>
+            <h3 className={ui.tituloTarjeta}>
+              <Icon name="calendar" size={18} /> {formatearFechaLarga(fechaSeleccionada)}
+              <span className={ui.contador}>{eventosDelDia.length}</span>
+            </h3>
+          </div>
 
-      {/* Detalle del día seleccionado */}
-      <div
-        style={{
-          padding: 16,
-          background: '#f9fafb',
-          border: '1px solid #e5e7eb',
-          borderRadius: 8,
-          marginBottom: 20,
-        }}
-      >
-        <h3 style={{ marginTop: 0 }}>
-          Eventos del {formatearFechaLarga(fechaSeleccionada)} ({eventosDelDia.length})
-        </h3>
+          {eventosDelDia.length === 0 ? (
+            <p className={ui.vacio}>No hay eventos registrados en esta fecha.</p>
+          ) : (
+            <ul className={ui.lista}>
+              {eventosDelDia.map((ev) => (
+                <li key={ev.id} className={ui.item}>
+                  <div className={ui.itemTexto}>
+                    <span className={ui.itemTitulo}>{ev.titulo}</span>
+                    <span className={ui.itemMeta}>
+                      <span
+                        className={`${ui.badge} ${ui[COLOR_CATEGORIA[ev.categoria] || 'gris']}`}
+                      >
+                        {humanizar(ev.categoria)}
+                      </span>
+                      {ev.lugar && <span>{ev.lugar}</span>}
+                      {ev.asistencias && (
+                        <span>
+                          {ev.asistencias.length}{' '}
+                          {ev.asistencias.length === 1 ? 'asistente' : 'asistentes'}
+                        </span>
+                      )}
+                    </span>
+                    {ev.notas && <p className={ui.notas}>“{ev.notas}”</p>}
+                  </div>
+                  {puedeBorrar && (
+                    <button
+                      type="button"
+                      className={`${ui.boton} ${ui.pequeno} ${ui.peligro}`}
+                      disabled={guardando}
+                      onClick={() => handleEliminarEvento(ev.id, ev.titulo)}
+                    >
+                      <Icon name="trash" size={14} /> Eliminar
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        {eventosDelDia.length === 0 ? (
-          <p style={{ color: '#6b7280', margin: 0 }}>
-            No hay eventos puntuales registrados en esta fecha.
-          </p>
-        ) : (
-          <ul style={{ paddingLeft: 18, margin: 0 }}>
-            {eventosDelDia.map((ev) => (
-              <li key={ev.id} style={{ marginBottom: 8 }}>
-                <strong>{ev.titulo}</strong> [{ev.categoria}]
-                {ev.lugar ? ` — Lugar: ${ev.lugar}` : ''}
-                {' — '}
-                <span>Asistentes: {(ev.asistencias || []).length}</span>
-                {ev.notas ? ` — "${ev.notas}"` : ''}
-                {puedeBorrar && (
-                  <button
-                    type="button"
-                    disabled={guardando}
-                    onClick={() => handleEliminarEvento(ev.id, ev.titulo)}
-                    style={{ marginLeft: 8, color: 'crimson' }}
-                  >
-                    Eliminar
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
+        {/* Alta rápida en la fecha seleccionada (solo equipo; los miembros solo ven) */}
+        {puedeEditar && (
+          <section className={ui.tarjeta}>
+            <div className={ui.cabeceraTarjeta}>
+              <h3 className={ui.tituloTarjeta}>
+                <Icon name="plus" size={18} /> Nuevo evento
+              </h3>
+            </div>
+            <p className={ui.ayuda}>Fecha: {formatearFechaLarga(fechaSeleccionada)}</p>
+            <form onSubmit={handleCrearEvento} className={ui.formulario}>
+              <label className={ui.campo}>
+                Título *
+                <input
+                  className={ui.control}
+                  type="text"
+                  value={titulo}
+                  onChange={(e) => setTitulo(e.target.value)}
+                  required
+                />
+              </label>
+              <label className={ui.campo}>
+                Categoría
+                <select
+                  className={ui.control}
+                  value={categoria}
+                  onChange={(e) => setCategoria(e.target.value)}
+                >
+                  <option value="servicio_regular">Servicio regular</option>
+                  <option value="evento_especial">Evento especial</option>
+                  <option value="bautismo">Bautismo</option>
+                </select>
+              </label>
+              <label className={ui.campo}>
+                Lugar
+                <input
+                  className={ui.control}
+                  type="text"
+                  placeholder="Ej. Auditorio"
+                  value={lugar}
+                  onChange={(e) => setLugar(e.target.value)}
+                />
+              </label>
+              <label className={`${ui.campo} ${ui.campoAncho}`}>
+                Notas
+                <textarea
+                  className={ui.control}
+                  rows={2}
+                  value={notas}
+                  onChange={(e) => setNotas(e.target.value)}
+                />
+              </label>
+              <button type="submit" className={`${ui.boton} ${ui.primario}`} disabled={guardando}>
+                {guardando ? 'Guardando...' : 'Agregar al calendario'}
+              </button>
+            </form>
+          </section>
         )}
       </div>
-
-      {/* Alta rápida en la fecha seleccionada (solo equipo; los miembros solo ven) */}
-      {puedeEditar && (
-        <div
-          style={{
-            padding: 16,
-            background: '#fff',
-            border: '1px solid #e5e7eb',
-            borderRadius: 8,
-          }}
-        >
-          <h3 style={{ marginTop: 0 }}>Nuevo evento el {formatearFechaLarga(fechaSeleccionada)}</h3>
-          <form onSubmit={handleCrearEvento} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <input
-              type="text"
-              placeholder="Título del evento *"
-              value={titulo}
-              onChange={(e) => setTitulo(e.target.value)}
-              required
-            />
-            <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-              <option value="servicio_regular">Servicio regular</option>
-              <option value="evento_especial">Evento especial</option>
-              <option value="bautismo">Bautismo</option>
-            </select>
-            <input
-              type="text"
-              placeholder="Lugar (ej. Auditorio)"
-              value={lugar}
-              onChange={(e) => setLugar(e.target.value)}
-            />
-            <input
-              type="text"
-              placeholder="Notas (opcional)"
-              value={notas}
-              onChange={(e) => setNotas(e.target.value)}
-            />
-            <button type="submit" disabled={guardando}>
-              {guardando ? 'Guardando...' : 'Agregar al calendario'}
-            </button>
-          </form>
-        </div>
-      )}
-    </section>
+    </div>
   )
 }

@@ -1,0 +1,419 @@
+/* Estilos compartidos por todos los módulos (Personas, Grupos, Reuniones, etc.).
+   Mismo lenguaje visual que Inicio y Mi perfil: tarjetas blancas, bordes suaves,
+   acento verde y textos secundarios en gris. */
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 1200px;
+}
+
+.dosColumnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* ---------- Tarjetas ---------- */
+.tarjeta {
+  padding: 1.25rem 1.5rem;
+  border-radius: 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.cabeceraTarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.tituloTarjeta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.contador {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-page);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ayuda {
+  margin: -0.5rem 0 1rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.aviso {
+  border-color: #f5d27a;
+  background: #fffaeb;
+}
+
+/* ---------- Formularios ---------- */
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.campoAncho {
+  grid-column: 1 / -1;
+}
+
+.control {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+input.control,
+select.control {
+  height: 2.5rem;
+}
+
+textarea.control {
+  resize: vertical;
+  min-height: 2.6rem;
+}
+
+.control:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.control:disabled {
+  opacity: 0.6;
+}
+
+.controlPequeno {
+  width: auto;
+  height: auto !important;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+/* Barra de búsqueda y filtros */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.buscador {
+  position: relative;
+  flex: 1 1 240px;
+}
+
+.buscador svg {
+  position: absolute;
+  top: 50%;
+  left: 0.7rem;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.buscador .control {
+  padding-left: 2.1rem;
+}
+
+.filtros > select {
+  flex: 0 1 200px;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--color-page);
+}
+
+.boton:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primario {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.primario:hover:not(:disabled) {
+  background: #004d00;
+}
+
+.peligro {
+  color: #b91c1c;
+}
+
+.peligro:hover:not(:disabled) {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+.pequeno {
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ---------- Listas ---------- */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.item:first-child {
+  border-top: none;
+}
+
+.itemBloque {
+  display: block;
+}
+
+/* Fila principal dentro de un item en bloque (título a la izquierda, acciones a la derecha) */
+.filaItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.itemPrincipal {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f3e8;
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.itemTexto {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.itemTitulo {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.itemMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.notas {
+  margin: 0.35rem 0 0;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+/* Sub-lista (miembros de un grupo, integrantes de una familia, asistentes...) */
+.subLista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-page);
+  font-size: 0.8rem;
+}
+
+.chip small {
+  color: var(--color-muted);
+}
+
+.chipQuitar {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.chipQuitar:hover {
+  color: #b91c1c;
+}
+
+/* Formulario secundario dentro de un elemento (agregar miembro, registrar asistencia...) */
+.subFormulario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.subFormulario .control {
+  flex: 1 1 180px;
+  width: auto;
+}
+
+/* Edición en línea */
+.edicion {
+  width: 100%;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--color-page);
+}
+
+.vacio {
+  margin: 0;
+  padding: 1.5rem 0 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* ---------- Etiquetas (estado / etapa / tipo) ---------- */
+.badge {
+  display: inline-block;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.verde {
+  background: #e8f7ec;
+  color: #166534;
+}
+
+.azul {
+  background: #e0ecff;
+  color: #1e40af;
+}
+
+.amarillo {
+  background: #fff4d6;
+  color: #92400e;
+}
+
+.gris {
+  background: #eef0f3;
+  color: #4b5563;
+}
+
+.rojo {
+  background: #fdecec;
+  color: #991b1b;
+}
+
+.morado {
+  background: #f1e8ff;
+  color: #6b21a8;
+}
+
+@media (max-width: 640px) {
+  .tarjeta {
+    padding: 1rem;
+  }
+
+  .item {
+    align-items: flex-start;
+  }
+}

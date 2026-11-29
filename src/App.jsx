@@ -38,8 +38,8 @@ export default function App() {
   )
   const navigate = useNavigate()
 
-  async function cargarPerfilYDatos(userId) {
-    setError(null)
+  async function cargarPerfilYDatos(userId, reintento = false) {
+    if (!reintento) setError(null)
 
     const { data: usuarioData, error: usuarioError } = await supabase
       .from('usuarios_sistema')
@@ -60,8 +60,13 @@ export default function App() {
       return
     }
 
-    // Cuenta de acceso sin persona ni rol asignados: no entra hasta que un admin la vincule.
+    // Cuenta de acceso sin persona ni rol asignados. Si se registró desde el login
+    // (antes de que existiera el trigger), la base de datos le crea el perfil ahora.
     if (!usuarioData) {
+      if (!reintento) {
+        const { data: reparada } = await supabase.rpc('completar_mi_perfil')
+        if (reparada) return cargarPerfilYDatos(userId, true)
+      }
       setError(
         'Tu cuenta aún no tiene un perfil asignado. Pide a un administrador que la vincule en Usuarios y Roles.',
       )

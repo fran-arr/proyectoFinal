@@ -40,7 +40,7 @@ alter table public.configuracion_app enable row level security;
 --    Mientras siga siendo 'CAMBIA-ESTE-CODIGO', nadie puede crear cuentas de admin.
 --    Para cambiarlo más adelante, ejecuta solo esta sentencia con el código nuevo.
 insert into public.configuracion_app (id, codigo_admin_hash)
-values (1, extensions.crypt('CAMBIA-ESTE-CODIGO', extensions.gen_salt('bf')))
+values (1, extensions.crypt('codigo', extensions.gen_salt('bf')))
 on conflict (id) do update set codigo_admin_hash = excluded.codigo_admin_hash;
 
 -- 5) Verificar el código (la app lo usa para avisar "código incorrecto")
@@ -50,7 +50,7 @@ language sql stable security definer
 set search_path = public, extensions
 as $$
   select coalesce(p_codigo, '') <> ''
-     and p_codigo <> 'CAMBIA-ESTE-CODIGO'
+     and p_codigo <> 'codigo'
      and exists (
        select 1 from public.configuracion_app
        where id = 1 and codigo_admin_hash = extensions.crypt(p_codigo, codigo_admin_hash)
@@ -127,6 +127,79 @@ drop trigger if exists al_registrar_cuenta on auth.users;
 create trigger al_registrar_cuenta
   after insert on auth.users
   for each row execute function public.registrar_cuenta();
+
+-- 6b) Reparar cuentas "huérfanas": existen en Authentication → Users pero no
+--     tienen persona ni usuario del sistema (p. ej. se registraron antes de
+--     ejecutar este script). La app la llama al iniciar sesión: si la cuenta
+--     vino del registro del login, se le crea el perfil en ese momento.
+--     Si eligió Administrador y el código guardado no es válido, queda como miembro.
+create or replace function public.completar_mi_perfil()
+returns boolean
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_uid        uuid := auth.uid();
+  v_email      text;
+  v_meta       jsonb;
+  v_es_admin   boolean := false;
+  v_persona_id public.personas.id%type;
+  v_rol_id     public.roles.id%type;
+begin
+  if v_uid is null then
+    return false;
+  end if;
+
+  if exists (select 1 from public.usuarios_sistema where auth_user_id = v_uid) then
+    return true;
+  end if;
+
+  select email, coalesce(raw_user_meta_data, '{}'::jsonb)
+    into v_email, v_meta
+    from auth.users where id = v_uid;
+
+  -- Las cuentas creadas a mano siguen necesitando "Vincular" en Usuarios y Roles
+  if coalesce(v_meta ->> 'registro_publico', '') <> 'true' then
+    return false;
+  end if;
+
+  v_es_admin := v_meta ->> 'tipo_cuenta' = 'admin'
+                and public.codigo_admin_valido(v_meta ->> 'codigo_admin');
+
+  update auth.users
+     set raw_user_meta_data = raw_user_meta_data - 'codigo_admin'
+   where id = v_uid;
+
+  select id into v_rol_id
+    from public.roles
+   where nombre = case when v_es_admin then 'admin' else 'miembro' end;
+
+  insert into public.personas (nombres, apellidos, telefono, email, etapa)
+  values (
+    coalesce(nullif(trim(v_meta ->> 'nombres'), ''), 'Sin nombre'),
+    coalesce(nullif(trim(v_meta ->> 'apellidos'), ''), '-'),
+    nullif(trim(v_meta ->> 'telefono'), ''),
+    v_email,
+    'miembro'
+  )
+  returning id into v_persona_id;
+
+  insert into public.usuarios_sistema (auth_user_id, persona_id, rol_id, username, activo, pendiente)
+  values (
+    v_uid,
+    v_persona_id,
+    v_rol_id,
+    split_part(v_email, '@', 1) || '_' || substr(v_uid::text, 1, 4),
+    true,
+    false
+  );
+
+  return true;
+end;
+$$;
+revoke all on function public.completar_mi_perfil() from public;
+grant execute on function public.completar_mi_perfil() to authenticated;
 
 -- 7) Funciones de ayuda para las políticas RLS
 --    es_usuario_activo(): tiene cuenta activa (cualquier rol)

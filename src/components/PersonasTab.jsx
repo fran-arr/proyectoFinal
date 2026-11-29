@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
+import Icon from './Icon/Icon'
+import { COLOR_ETAPA, humanizar, iniciales } from '../utils/texto'
+import ui from '../styles/modulo.module.css'
 
 export default function PersonasTab({ personas, puedeBorrar, onRecargar, setError }) {
   const [nombres, setNombres] = useState('')
@@ -90,7 +93,9 @@ export default function PersonasTab({ personas, puedeBorrar, onRecargar, setErro
   }
 
   async function handleEliminar(personaId, nombreCompleto) {
-    const confirmar = window.confirm(`¿Eliminar a ${nombreCompleto}? Esta acción no se puede deshacer.`)
+    const confirmar = window.confirm(
+      `¿Eliminar a ${nombreCompleto}? Esta acción no se puede deshacer.`,
+    )
     if (!confirmar) return
 
     setGuardando(true)
@@ -112,137 +117,223 @@ export default function PersonasTab({ personas, puedeBorrar, onRecargar, setErro
     return coincideEtapa && coincideTexto
   })
 
+  const opcionesEtapa = (
+    <>
+      <option value="visita">Visita</option>
+      <option value="en_seguimiento">En seguimiento</option>
+      <option value="miembro">Miembro</option>
+      <option value="inactivo">Inactivo</option>
+    </>
+  )
+
   return (
-    <section>
-      <h2>Registrar persona</h2>
-      <form onSubmit={handleAgregar} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <input
-          type="text"
-          placeholder="Nombres *"
-          value={nombres}
-          onChange={(e) => setNombres(e.target.value)}
-          required
-        />
-        <input
-          type="text"
-          placeholder="Apellidos *"
-          value={apellidos}
-          onChange={(e) => setApellidos(e.target.value)}
-          required
-        />
-        <input
-          type="text"
-          placeholder="Teléfono"
-          value={telefono}
-          onChange={(e) => setTelefono(e.target.value)}
-        />
-        <select value={etapa} onChange={(e) => setEtapa(e.target.value)}>
-          <option value="visita">Visita</option>
-          <option value="en_seguimiento">En seguimiento</option>
-          <option value="miembro">Miembro</option>
-          <option value="inactivo">Inactivo</option>
-        </select>
-        <button type="submit" disabled={guardando}>
-          {guardando ? 'Guardando...' : 'Guardar persona'}
-        </button>
-      </form>
+    <div className={ui.pagina}>
+      <section className={ui.tarjeta}>
+        <div className={ui.cabeceraTarjeta}>
+          <h3 className={ui.tituloTarjeta}>
+            <Icon name="plus" size={18} /> Registrar persona
+          </h3>
+        </div>
+        <form onSubmit={handleAgregar} className={ui.formulario}>
+          <label className={ui.campo}>
+            Nombres *
+            <input
+              className={ui.control}
+              type="text"
+              value={nombres}
+              onChange={(e) => setNombres(e.target.value)}
+              required
+            />
+          </label>
+          <label className={ui.campo}>
+            Apellidos *
+            <input
+              className={ui.control}
+              type="text"
+              value={apellidos}
+              onChange={(e) => setApellidos(e.target.value)}
+              required
+            />
+          </label>
+          <label className={ui.campo}>
+            Teléfono
+            <input
+              className={ui.control}
+              type="tel"
+              value={telefono}
+              onChange={(e) => setTelefono(e.target.value)}
+            />
+          </label>
+          <label className={ui.campo}>
+            Etapa
+            <select className={ui.control} value={etapa} onChange={(e) => setEtapa(e.target.value)}>
+              {opcionesEtapa}
+            </select>
+          </label>
+          <button type="submit" className={`${ui.boton} ${ui.primario}`} disabled={guardando}>
+            {guardando ? 'Guardando...' : 'Guardar persona'}
+          </button>
+        </form>
+      </section>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 20, flexWrap: 'wrap' }}>
-        <h3 style={{ margin: 0 }}>Personas ({personasFiltradas.length})</h3>
-        <input
-          type="text"
-          placeholder="Buscar por nombre o teléfono..."
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-        />
-        <select value={filtroEtapa} onChange={(e) => setFiltroEtapa(e.target.value)}>
-          <option value="todas">Todas las etapas</option>
-          <option value="visita">Solo visitas</option>
-          <option value="en_seguimiento">En seguimiento</option>
-          <option value="miembro">Miembros</option>
-          <option value="inactivo">Inactivos</option>
-        </select>
-      </div>
+      <section className={ui.tarjeta}>
+        <div className={ui.cabeceraTarjeta}>
+          <h3 className={ui.tituloTarjeta}>
+            <Icon name="users" size={18} /> Personas
+            <span className={ui.contador}>{personasFiltradas.length}</span>
+          </h3>
+        </div>
 
-      <ul style={{ paddingLeft: 18 }}>
-        {personasFiltradas.map((persona) => (
-          <li key={persona.id} style={{ marginBottom: 10 }}>
-            {editandoId === persona.id ? (
-              <form
-                onSubmit={(e) => handleGuardarEdicion(e, persona.id)}
-                style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}
-              >
-                <input
-                  type="text"
-                  value={editNombres}
-                  onChange={(e) => setEditNombres(e.target.value)}
-                  required
-                />
-                <input
-                  type="text"
-                  value={editApellidos}
-                  onChange={(e) => setEditApellidos(e.target.value)}
-                  required
-                />
-                <input
-                  type="text"
-                  value={editTelefono}
-                  onChange={(e) => setEditTelefono(e.target.value)}
-                  placeholder="Teléfono"
-                />
-                <select value={editEtapa} onChange={(e) => setEditEtapa(e.target.value)}>
-                  <option value="visita">Visita</option>
-                  <option value="en_seguimiento">En seguimiento</option>
-                  <option value="miembro">Miembro</option>
-                  <option value="inactivo">Inactivo</option>
-                </select>
-                <button type="submit" disabled={guardando}>
-                  Guardar
-                </button>
-                <button type="button" onClick={() => setEditandoId(null)}>
-                  Cancelar
-                </button>
-              </form>
-            ) : (
-              <>
-                <strong>{persona.nombres} {persona.apellidos}</strong>
-                {persona.telefono ? ` — Tel: ${persona.telefono}` : ''}{' '}
-                <select
-                  value={persona.etapa}
-                  disabled={guardando}
-                  onChange={(e) => handleCambiarEtapa(persona.id, e.target.value)}
-                  style={{ marginLeft: 8 }}
-                >
-                  <option value="visita">Visita</option>
-                  <option value="en_seguimiento">En seguimiento</option>
-                  <option value="miembro">Miembro</option>
-                  <option value="inactivo">Inactivo</option>
-                </select>
-                <button
-                  type="button"
-                  disabled={guardando}
-                  onClick={() => empezarEdicion(persona)}
-                  style={{ marginLeft: 8 }}
-                >
-                  Editar
-                </button>
-                {puedeBorrar && (
-                  <button
-                    type="button"
-                    disabled={guardando}
-                    onClick={() =>
-                      handleEliminar(persona.id, `${persona.nombres} ${persona.apellidos}`)
-                    }
-                    style={{ marginLeft: 6, color: 'crimson' }}
-                  >
-                    Eliminar
-                  </button>
-                )}
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
+        <div className={ui.filtros}>
+          <div className={ui.buscador}>
+            <Icon name="search" size={16} />
+            <input
+              className={ui.control}
+              type="search"
+              placeholder="Buscar por nombre o teléfono..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              aria-label="Buscar personas"
+            />
+          </div>
+          <select
+            className={ui.control}
+            value={filtroEtapa}
+            onChange={(e) => setFiltroEtapa(e.target.value)}
+            aria-label="Filtrar por etapa"
+          >
+            <option value="todas">Todas las etapas</option>
+            <option value="visita">Solo visitas</option>
+            <option value="en_seguimiento">En seguimiento</option>
+            <option value="miembro">Miembros</option>
+            <option value="inactivo">Inactivos</option>
+          </select>
+        </div>
+
+        {personasFiltradas.length === 0 ? (
+          <p className={ui.vacio}>No hay personas que coincidan con la búsqueda.</p>
+        ) : (
+          <ul className={ui.lista}>
+            {personasFiltradas.map((persona) => {
+              const nombreCompleto = `${persona.nombres} ${persona.apellidos}`
+              return (
+                <li key={persona.id} className={ui.item}>
+                  {editandoId === persona.id ? (
+                    <form
+                      onSubmit={(e) => handleGuardarEdicion(e, persona.id)}
+                      className={`${ui.formulario} ${ui.edicion}`}
+                    >
+                      <label className={ui.campo}>
+                        Nombres *
+                        <input
+                          className={ui.control}
+                          type="text"
+                          value={editNombres}
+                          onChange={(e) => setEditNombres(e.target.value)}
+                          required
+                        />
+                      </label>
+                      <label className={ui.campo}>
+                        Apellidos *
+                        <input
+                          className={ui.control}
+                          type="text"
+                          value={editApellidos}
+                          onChange={(e) => setEditApellidos(e.target.value)}
+                          required
+                        />
+                      </label>
+                      <label className={ui.campo}>
+                        Teléfono
+                        <input
+                          className={ui.control}
+                          type="tel"
+                          value={editTelefono}
+                          onChange={(e) => setEditTelefono(e.target.value)}
+                        />
+                      </label>
+                      <label className={ui.campo}>
+                        Etapa
+                        <select
+                          className={ui.control}
+                          value={editEtapa}
+                          onChange={(e) => setEditEtapa(e.target.value)}
+                        >
+                          {opcionesEtapa}
+                        </select>
+                      </label>
+                      <div className={ui.acciones}>
+                        <button
+                          type="submit"
+                          className={`${ui.boton} ${ui.primario}`}
+                          disabled={guardando}
+                        >
+                          Guardar
+                        </button>
+                        <button
+                          type="button"
+                          className={ui.boton}
+                          onClick={() => setEditandoId(null)}
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      <div className={ui.itemPrincipal}>
+                        <span className={ui.avatar} aria-hidden="true">
+                          {iniciales(nombreCompleto)}
+                        </span>
+                        <div className={ui.itemTexto}>
+                          <span className={ui.itemTitulo}>{nombreCompleto}</span>
+                          <span className={ui.itemMeta}>
+                            <span
+                              className={`${ui.badge} ${ui[COLOR_ETAPA[persona.etapa] || 'gris']}`}
+                            >
+                              {humanizar(persona.etapa)}
+                            </span>
+                            {persona.telefono && <span>{persona.telefono}</span>}
+                          </span>
+                        </div>
+                      </div>
+                      <div className={ui.acciones}>
+                        <select
+                          className={`${ui.control} ${ui.controlPequeno}`}
+                          value={persona.etapa}
+                          disabled={guardando}
+                          onChange={(e) => handleCambiarEtapa(persona.id, e.target.value)}
+                          aria-label={`Cambiar etapa de ${nombreCompleto}`}
+                        >
+                          {opcionesEtapa}
+                        </select>
+                        <button
+                          type="button"
+                          className={`${ui.boton} ${ui.pequeno}`}
+                          disabled={guardando}
+                          onClick={() => empezarEdicion(persona)}
+                        >
+                          <Icon name="edit" size={14} /> Editar
+                        </button>
+                        {puedeBorrar && (
+                          <button
+                            type="button"
+                            className={`${ui.boton} ${ui.pequeno} ${ui.peligro}`}
+                            disabled={guardando}
+                            onClick={() => handleEliminar(persona.id, nombreCompleto)}
+                          >
+                            <Icon name="trash" size={14} /> Eliminar
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
   )
 }
