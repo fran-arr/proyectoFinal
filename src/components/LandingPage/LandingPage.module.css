@@ -1,0 +1,560 @@
+/* ===== Colores de la página ===== */
+.pagina {
+  --fondo: #f6f6f2;
+  --blanco: #ffffff;
+  --texto: #16202e;
+  --texto-suave: #4a5565;
+  --verde: #0f5f59;
+  --verde-oscuro: #0b4642;
+  --verde-claro: #e3efec;
+  --borde: #d9dcd3;
+
+  min-height: 100vh;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.pagina h1,
+.pagina h2,
+.pagina h3 {
+  font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+}
+
+/* ===== Animaciones ===== */
+@keyframes sube {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes flota {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes entra {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulso {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(15, 95, 89, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(15, 95, 89, 0); }
+}
+@keyframes palabra {
+  from { opacity: 0; transform: translateY(60%); }
+  to { opacity: 1; transform: none; }
+}
+
+.sube {
+  animation: sube 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Aparecer al hacer scroll (Chrome, Edge, Brave). En otros navegadores se ve normal. */
+@supports (animation-timeline: view()) {
+  .revela {
+    animation: sube linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== Menú superior ===== */
+.header {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 22px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--texto);
+}
+
+.marca {
+  font-family: Inter, sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.5px;
+}
+
+.acento {
+  color: var(--verde);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+  font-size: 15px;
+}
+
+.nav > a:not(.boton) {
+  color: #3b4656;
+  text-decoration: none;
+}
+
+.nav > a:not(.boton):hover {
+  color: var(--verde);
+}
+
+/* ===== Botones ===== */
+.boton {
+  display: inline-block;
+  background: var(--verde);
+  color: var(--blanco);
+  text-decoration: none;
+  padding: 16px 26px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 16px;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.boton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 95, 89, 0.3);
+  color: var(--blanco);
+}
+
+.botonChico {
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.botonClaro,
+.botonClaro:hover {
+  background: var(--blanco);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+}
+
+.botonBlanco,
+.botonBlanco:hover {
+  background: var(--blanco);
+  color: var(--verde);
+  padding: 18px 32px;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+/* ===== Portada ===== */
+.hero {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 24px 88px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 56px;
+}
+
+.heroTexto {
+  flex: 1 1 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.etiqueta {
+  align-self: flex-start;
+  background: var(--verde-claro);
+  color: var(--verde);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+.titulo {
+  margin: 0;
+  font-size: clamp(38px, 5vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+  font-weight: 800;
+}
+
+.palabraCaja {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  color: var(--verde);
+}
+
+.palabra {
+  display: inline-block;
+  animation: palabra 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.lead {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--texto-suave);
+  max-width: 520px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ===== Vista de ejemplo de la app ===== */
+.mockup {
+  flex: 1 1 480px;
+  min-width: 0;
+  background: var(--blanco);
+  border-radius: 18px;
+  border: 1px solid #e2e4dc;
+  box-shadow: 0 24px 60px rgba(22, 32, 46, 0.1);
+  overflow: hidden;
+  display: flex;
+  animation: sube 0.9s 0.3s both, flota 6s 1.2s ease-in-out infinite;
+}
+
+.mockupMenu {
+  width: 150px;
+  flex-shrink: 0;
+  background: var(--texto);
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #b9c2cf;
+}
+
+.mockupMenu > span {
+  padding: 8px;
+}
+
+.mockupTitulo {
+  color: var(--blanco);
+  font-weight: 700;
+  padding-bottom: 12px !important;
+}
+
+.mockupActivo {
+  color: var(--blanco);
+  background: var(--verde);
+  border-radius: 7px;
+}
+
+.mockupContenido {
+  flex: 1;
+  min-width: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mockupCabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.mockupBoton {
+  background: var(--verde);
+  color: var(--blanco);
+  font-size: 12px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  animation: pulso 2.2s infinite;
+}
+
+.mockupFiltros {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.mockupFiltros > span {
+  background: #f1f2ec;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.mockupFiltros > .filtroActivo {
+  background: var(--texto);
+  color: var(--blanco);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #eef0ea;
+  font-size: 13px;
+  animation: entra 0.6s both;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--verde-claro);
+  color: var(--verde);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.filaTexto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.filaTexto > span {
+  color: #6a7383;
+}
+
+.etapa {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.etapaVisita {
+  background: #fdf0dc;
+  color: #8a4b08;
+}
+
+.etapaSeguimiento {
+  background: #e4ecfb;
+  color: #1e4796;
+}
+
+.etapaMiembro {
+  background: var(--verde-claro);
+  color: var(--verde-oscuro);
+}
+
+/* ===== Secciones ===== */
+.seccion,
+.seccionBlanca {
+  padding: 96px 24px;
+}
+
+.seccionBlanca {
+  background: var(--blanco);
+}
+
+.contenedor {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+}
+
+.h2 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 40px);
+  letter-spacing: -1px;
+  line-height: 1.15;
+  max-width: 640px;
+}
+
+.h2Chico {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -0.5px;
+}
+
+.h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.texto {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+
+.textoChico {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+
+/* Funciones */
+.gridFunciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.tarjeta {
+  background: var(--fondo);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.tarjeta:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(22, 32, 46, 0.12);
+}
+
+.numero {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--verde);
+  color: var(--blanco);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+/* Pasos */
+.gridPasos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.paso {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 3px solid var(--verde);
+}
+
+.pasoNumero {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+/* Próximamente */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.chip {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: transform 0.25s, background 0.25s;
+}
+
+.chip:hover {
+  transform: translateY(-3px) rotate(-1deg);
+  background: var(--verde-claro);
+}
+
+/* Llamado final */
+.cta {
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  background: var(--verde);
+  border-radius: 24px;
+  padding: 64px 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.ctaTexto {
+  flex: 1 1 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ctaTitulo {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 38px);
+  color: var(--blanco);
+  letter-spacing: -1px;
+  line-height: 1.15;
+}
+
+.ctaParrafo {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #d3ece7;
+}
+
+/* Pie de página */
+.footer {
+  border-top: 1px solid #e2e4dc;
+  padding: 32px 24px;
+}
+
+.footerContenido {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  color: #5b6575;
+}
+
+.footerContenido .marca {
+  font-size: 14px;
+  color: var(--texto);
+}
+
+/* En celular el menú lateral del ejemplo se oculta */
+@media (max-width: 560px) {
+  .mockupMenu {
+    display: none;
+  }
+  .cta {
+    padding: 40px 24px;
+  }
+}

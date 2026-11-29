@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { VISTAS, guardarVista } from '../../config/vista'
 import CampoClave from '../CampoClave/CampoClave'
@@ -206,6 +206,12 @@ export default function LoginForm({ error, setError }) {
     </>
   )
 
+  const volver = (
+    <Link to="/" className={styles.volver}>
+      ← Volver a la página principal
+    </Link>
+  )
+
   // ---------- Paso 1: elegir tipo de cuenta ----------
   if (!tipo) {
     return (
@@ -229,6 +235,7 @@ export default function LoginForm({ error, setError }) {
             ))}
           </div>
         </main>
+        {volver}
       </div>
     )
   }
@@ -393,6 +400,7 @@ export default function LoginForm({ error, setError }) {
           )}
         </div>
       </main>
+      {volver}
     </div>
   )
 }

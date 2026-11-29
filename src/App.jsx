@@ -15,6 +15,7 @@ import UsuariosTab from './components/UsuariosTab'
 import CalendarioTab from './components/CalendarioTab'
 import Perfil from './pages/Perfil/Perfil'
 import RestablecerClave from './pages/RestablecerClave/RestablecerClave'
+import LandingPage from './components/LandingPage/LandingPage'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -291,8 +292,15 @@ export default function App() {
     )
   }
 
+  // Sin sesión: "/" muestra la landing page y cualquier otra ruta (/login) el login.
+  // Al iniciar sesión, la ruta "*" de abajo redirige /login al panel de inicio.
   if (!session) {
-    return <LoginForm error={error} setError={setError} />
+    return (
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="*" element={<LoginForm error={error} setError={setError} />} />
+      </Routes>
+    )
   }
 
   // Esperar el perfil para saber qué puede ver el usuario (evita mostrar módulos de más)

@@ -1,6 +1,14 @@
-/* Login — basado en la plantilla "Pattern" (public/pattern) */
+/* Login — con los colores y el fondo de la landing page */
 
 .page {
+  /* Colores de la landing page (solo afectan a esta pantalla) */
+  --color-bg-fallback: #f6f6f2;
+  --color-text-dark: #16202e;
+  --color-accent: #0f5f59;
+  --color-card: #16202e;
+  --color-text-light: #ffffff;
+  --color-focus: #8fd3c8;
+
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -8,10 +16,8 @@
   gap: clamp(1.5rem, 5vh, 3rem);
   padding: clamp(2.5rem, 10vh, 5rem) 1rem 3rem;
   background-color: var(--color-bg-fallback);
-  background-image: url('../../assets/images/login-background.jpg');
-  background-attachment: fixed;
-  font-family: var(--font-display);
-  font-weight: 100;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 300;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -41,6 +47,12 @@
   border-radius: 25px;
   color: var(--color-text-light);
   box-shadow: 0 20px 40px rgb(0 0 0 / 0.25);
+  animation: sube 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes sube {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
 }
 
 .subtitle {
@@ -251,4 +263,27 @@
 .submit:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+/* Enlace para regresar a la landing */
+.volver {
+  color: var(--color-text-dark);
+  font-size: 0.95rem;
+  font-weight: normal;
+  text-decoration: none;
+}
+
+.volver:hover {
+  color: var(--color-accent);
+}
+
+.volver:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
 }
